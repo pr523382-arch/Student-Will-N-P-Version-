@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engineering Companion</title>
+<style>
+:root {
+  --bg-primary: #f8f9fa;
+  --bg-secondary: #ffffff;
+  --text-primary: #1a1a1a;
+  --text-secondary: #666666;
+  --accent: #0066cc;
+  --accent-hover: #0052a3;
+  --border: #e0e0e0;
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,0.12);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+/* =============== LOADING SCREEN =============== */
+#loading {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(135deg, #f5f5f5 0%, #d9d9d9 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  transition: opacity 0.5s;
+}
+
+#loading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.3) 100%);
+  pointer-events: none;
+}
+
+.laser-container {
+  position: relative;
+  width: 300px;
+  height: 4px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.laser {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #0099ff, transparent);
+  box-shadow: 0 0 20px #0099ff;
+  animation: scan 2s ease-in-out forwards;
+}
+
+@keyframes scan {
+  to { left: 100%; }
+}
+
+.powered-text {
+  margin-top: 40px;
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--text-secondary);
+  opacity: 0;
+  animation: fadeIn 0.8s 2s forwards;
+  font-weight: 300;
+}
+
+.start-btn {
+  margin-top: 30px;
+  padding: 14px 60px;
+  background: var(--text-primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  cursor: pointer;
+  opacity: 0;
+  animation: fadeIn 0.8s 2.8s forwards;
+  transition: all 0.3s;
+}
+
+.start-btn:hover {
+  background: var(--text-secondary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+/* =============== MAIN APP =============== */
+#app {
+  display: none;
+  min-height: 100vh;
+  padding-bottom: 70px;
+}
+
+header {
+  background: var(--bg-secondary);
+  padding: 20px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+header h1 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.section {
+  display: none;
+  padding: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.section.active {
+  display: block;
+}
+
+/* =============== BUTTONS =============== */
+.btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 12px;
+  text-align: left;
+  display: block;
+  text-decoration: none;
+}
+
+.btn:hover {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  transform: translateX(4px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+}
+
+.btn-back {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  padding: 12px;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.btn-back:hover {
+  background: var(--bg-primary);
+  transform: none;
+}
+
+/* =============== CARDS =============== */
+.card {
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--text-primary);
+}
+
+.unit-item {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.unit-item:last-child {
+  border-bottom: none;
+}
+
+/* =============== PLANNER =============== */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.priority-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.priority-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: var(--bg-primary);
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.priority-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.priority-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.priority-btn.high {
+  background: #ff4444;
+  color: white;
+  border-color: #ff4444;
+}
+
+.priority-btn.low {
+  background: #44aa44;
+  color: white;
+  border-color: #44aa44;
+}
+
+#scheduleResult {
+  margin-top: 20px;
+  padding: 20px;
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.schedule-item {
+  padding: 12px;
+  margin-bottom: 8px;
+  background: var(--bg-primary);
+  border-radius: 6px;
+  border-left: 4px solid var(--accent);
+}
+
+/* =============== CALCULATOR =============== */
+.calc-display {
+  width: 100%;
+  padding: 20px;
+  font-size: 24px;
+  text-align: right;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 20px;
+  background: var(--bg-secondary);
+  font-weight: 500;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.calc-btn {
+  padding: 20px;
+  font-size: 18px;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+
+.calc-btn:hover {
+  background: var(--accent);
+  color: white;
+}
+
+.calc-btn.operator {
+  background: var(--accent);
+  color: white;
+}
+
+.trig-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+/* =============== NAVIGATION =============== */
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  display: flex;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.08);
+  z-index: 100;
+}
+
+.nav-item {
+  flex: 1;
+  padding: 12px 8px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  background: none;
+}
+
+.nav-item.active {
+  color: var(--accent);
+  background: var(--bg-primary);
+}
+
+.nav-icon {
+  font-size: 20px;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* =============== CREDITS SECTION =============== */
+.credits-container {
+  padding: 20px;
+  text-align: center;
+}
+
+.neon-box {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border-radius: 16px;
+  padding: 40px 20px;
+  margin-bottom: 30px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.neon-box::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, #00d4ff, #7b2ff7, #f107a3, #00d4ff);
+  border-radius: 16px;
+  z-index: -1;
+  animation: neonRotate 4s linear infinite;
+  opacity: 0.6;
+}
+
+@keyframes neonRotate {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+.neon-text {
+  font-size: 14px;
+  letter-spacing: 4px;
+  color: #00d4ff;
+  text-shadow: 
+    0 0 10px #00d4ff,
+    0 0 20px #00d4ff,
+    0 0 30px #00d4ff;
+  margin-bottom: 10px;
+  font-weight: 300;
+  animation: neonPulse 2s ease-in-out infinite;
+}
+
+.neon-title {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  background: linear-gradient(45deg, #00d4ff, #7b2ff7, #f107a3);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 
+    0 0 20px rgba(0, 212, 255, 0.5),
+    0 0 40px rgba(123, 47, 247, 0.5);
+  margin-bottom: 10px;
+  animation: neonGlow 3s ease-in-out infinite;
+}
+
+.neon-subtitle {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: #a0a0a0;
+  text-transform: uppercase;
+}
+
+@keyframes neonPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes neonGlow {
+  0%, 100% { 
+    filter: brightness(1);
+    transform: scale(1);
+  }
+  50% { 
+    filter: brightness(1.2);
+    transform: scale(1.02);
+  }
+}
+
+.credits-info {
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.credit-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.credit-item:last-child {
+  border-bottom: none;
+}
+
+.credit-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.credit-value {
+  font-size: 14px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* =============== RESPONSIVE =============== */
+@media (max-width: 600px) {
+  .priority-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .calc-grid {
+    gap: 8px;
+  }
+  
+  .calc-btn {
+    padding: 16px;
+    font-size: 16px;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- =============== LOADING SCREEN =============== -->
+<div id="loading">
+  <div class="laser-container">
+    <div class="laser"></div>
+  </div>
+  <div class="powered-text">N & P PRESENTS<br>STUDENT WILL<br>(REC EDITION)</div>
+  <button class="start-btn" onclick="startApp()">START</button>
+</div>
+
+<!-- =============== MAIN APP =============== -->
+<div id="app">
+  <header>
+    <h1 id="headerTitle">Engineering Companion</h1>
+  </header>
+
+  <!-- =============== SYLLABUS SECTION =============== -->
+  <div id="syllabus" class="section active">
+    <button class="btn btn-primary" onclick="showSemester(1)">Semester 1</button>
+    <button class="btn btn-primary" onclick="showSemester(2)">Semester 2</button>
+  </div>
+
+  <!-- =============== PLANNER SECTION =============== -->
+  <div id="planner" class="section">
+    <div class="card">
+      <h3>Study Schedule Planner</h3>
+      
+      <div class="form-group">
+        <label>Select Semester</label>
+        <select id="plannerSem">
+          <option value="1">Semester 1</option>
+          <option value="2">Semester 2</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Study Hours Available</label>
+        <input type="number" id="studyHours" placeholder="Enter hours" min="1" max="24">
+      </div>
+
+      <h3 style="margin-top: 20px;">Set Subject Priority</h3>
+      <div id="priorityGrid" class="priority-grid"></div>
+
+      <button class="btn btn-primary" onclick="generateSchedule()" style="margin-top: 20px;">Generate Schedule</button>
+
+      <div id="scheduleResult"></div>
+    </div>
+  </div>
+
+  <!-- =============== CALCULATOR SECTION =============== -->
+  <div id="calc" class="section">
+    <button class="btn" onclick="showCalcMode('normal')">Normal Calculator</button>
+    <button class="btn" onclick="showCalcMode('trig')">Trigonometry Values</button>
+    <button class="btn" onclick="showCalcMode('roots')">Equation Root Finder</button>
+  </div>
+
+  <!-- =============== YOUTUBE SECTION =============== -->
+  <div id="youtube" class="section">
+    <button class="btn btn-primary" onclick="showYoutubeSem(1)">Semester 1</button>
+    <button class="btn btn-primary" onclick="showYoutubeSem(2)">Semester 2</button>
+    <button class="btn btn-primary" onclick="showAlternativeLectures()">Alternative Lectures</button>
+  </div>
+
+  <!-- =============== PYQ SECTION =============== -->
+  <div id="pyq" class="section">
+    <a class="btn" href="https://www.abesit.in/library/question-paper-bank/?dir=17714" target="_blank">2025 Question Papers</a>
+    <a class="btn" href="https://www.abesit.in/library/question-paper-bank/?dir=16523" target="_blank">2024 Question Papers</a>
+    <a class="btn" href="https://www.abesit.in/library/question-paper-bank/?dir=13885" target="_blank">2023 Question Papers</a>
+    <a class="btn" href="https://www.abesit.in/library/question-paper-bank/?dir=6192" target="_blank">2022 Question Papers</a>
+  </div>
+
+  <!-- =============== CREDITS SECTION =============== -->
+  <div id="credits" class="section">
+    <div class="credits-container">
+      <div class="neon-box">
+        <div class="neon-text">POWERED BY</div>
+        <div class="neon-title">NEHA & PRINCE</div>
+        <div class="neon-subtitle">REC STUDENT DEVELOPERS</div>
+      </div>
+      
+      <div class="credits-info">
+        <div class="credit-item">
+          <div class="credit-label">Application</div>
+          <div class="credit-value">Student Will (REC Edition)</div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-label">Version</div>
+          <div class="credit-value">1.0.0</div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-label">Institution</div>
+          <div class="credit-value">REC Engineering</div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-label">Year</div>
+          <div class="credit-value">2025</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============== NAVIGATION =============== -->
+  <nav>
+    <button class="nav-item active" onclick="switchSection('syllabus', this, 'Syllabus Overview')">
+      <span class="nav-icon">📚</span>
+      Syllabus
+    </button>
+    <button class="nav-item" onclick="switchSection('planner', this, 'Study Planner')">
+      <span class="nav-icon">📅</span>
+      Planner
+    </button>
+    <button class="nav-item" onclick="switchSection('calc', this, 'Calculator')">
+      <span class="nav-icon">🔢</span>
+      Calculator
+    </button>
+    <button class="nav-item" onclick="switchSection('youtube', this, 'Video Lectures')">
+      <span class="nav-icon">▶️</span>
+      Lectures
+    </button>
+    <button class="nav-item" onclick="switchSection('pyq', this, 'Previous Papers')">
+      <span class="nav-icon">📄</span>
+      PYQs
+    </button>
+    <button class="nav-item" onclick="switchSection('credits', this, 'Credits')">
+      <span class="nav-icon">⭐</span>
+      Credits
+    </button>
+  </nav>
+</div>
+
+<script>
+// =============== DATA ===============
+const syllabusData = {
+  1: {
+    "Engineering Physics": [
+      "Quantum Mechanics",
+      "Electromagnetic Field Theory",
+      "Wave Optics",
+      "Fiber Optics & Laser",
+      "Superconductors & Nano-Materials"
+    ],
+    "Engineering Mathematics I": [
+      "Matrices",
+      "Differential Calculus I",
+      "Differential Calculus II",
+      "Multiple Integration",
+      "Vector Calculus"
+    ],
+    "Fundamentals of Electrical Engineering": [
+      "DC Circuits",
+      "Single Phase AC Circuits",
+      "Transformers",
+      "Electrical Machines",
+      "Electrical Installations"
+    ],
+    "Programming for Problem Solving": [
+      "Computer Basics & C Introduction",
+      "Operators & Conditional Statements",
+      "Loops & Arrays",
+      "Functions + Searching/Sorting",
+      "Pointers & File Handling"
+    ],
+    "Environment and Ecology": [
+      "Environment & Ecosystem",
+      "Natural Resources",
+      "Pollution & Public Health",
+      "Current Environmental Issues",
+      "Environmental Protection & Laws"
+    ]
+  },
+  2: {
+    "Engineering Chemistry": [
+      "Atomic & Molecular Structure + Advanced Materials + Green Chemistry",
+      "Spectroscopy & Stereochemistry",
+      "Electrochemistry, Batteries & Corrosion",
+      "Water Technology + Fuels & Combustion",
+      "Polymers & Materials Chemistry"
+    ],
+    "Engineering Mathematics II": [
+      "Ordinary Differential Equations",
+      "Laplace Transform",
+      "Sequence & Series + Fourier Series",
+      "Complex Variables – Differentiation",
+      "Complex Variables – Integration"
+    ],
+    "Fundamentals of Electronics Engineering": [
+      "Semiconductor Diodes",
+      "BJT, FET, MOSFET",
+      "Operational Amplifiers",
+      "Digital Electronics",
+      "Communication Engineering Basics"
+    ],
+    "Fundamentals of Mechanical Engineering": [
+      "Mechanics",
+      "IC Engines & Electric Vehicles",
+      "Refrigeration & Air Conditioning",
+      "Fluid Mechanics & Applications",
+      "Measurement & Mechatronics"
+    ],
+    "Soft Skills": [
+      "Applied Grammar & Usage",
+      "Listening and Speaking Skills",
+      "Reading and Writing Skills",
+      "Presentation & Interaction Skills",
+      "Workplace Skills"
+    ]
+  }
+};
+
+const youtubeData = {
+  1: {
+    "Engineering Mathematics": {
+      "Unit 1": "_G9deLSUhts",
+      "Unit 2": "wLUV1G9g1XQ",
+      "Unit 3": "v6ImBEiL7zE",
+      "Unit 4": "3v8bU85ojSE",
+      "Unit 5": "jGJ8J4Hs8AA"
+    },
+    "Engineering Physics": {
+      "Unit 1": "zdP30_arE0E",
+      "Unit 2 Part 1": "cEhjGFXgqd4",
+      "Unit 2 Part 2": "pyM5FYpgPQI",
+      "Unit 3": "atPk8ci4aiE",
+      "Unit 4": "cLq-4zvuC48",
+      "Unit 5": "9j2v4co0z6Y"
+    },
+    "Electrical Engineering": {
+      "Unit 1": "ih92Q6XElFQ",
+      "Unit 2": "HaKTxkQsEzk",
+      "Unit 3": "9xqgbpOfhG4",
+      "Unit 4": "ijppavftKEY",
+      "Unit 5": "CLhyHVUCFU0"
+    },
+    "Programming for Problem Solving": {
+      "Unit 1": "G2D0NAYW02s",
+      "Unit 2": "TdZywxKb2MI",
+      "Unit 3": "GHGqd5nhHAg",
+      "Unit 4": "wv1pVTlJe1k",
+      "Unit 5": "s6jWMQsL774"
+    },
+    "Environment & Ecology": {
+      "Unit 1": "LHDbD8hDxQw",
+      "Unit 2": "WsWU8CVXlA0",
+      "Unit 3": "9Dtc6eb5bYE",
+      "Unit 4": "BYXxAhl1nsE",
+      "Unit 5": "0OBCaX31SDY"
+    }
+  },
+  2: {
+    "Chemistry": {
+      "Unit 1": "E1MikgBHcZU",
+      "Unit 2": "6P_rF3bPftk",
+      "Unit 3": "DLnQ1E6_2kw",
+      "Unit 4": "sybAgfanYzo",
+      "Unit 5": "79irlozeOlU"
+    },
+    "Mathematics II": {
+      "Unit 1": "ZHHvqtWBtnU",
+      "Unit 2": "f2F4pDW6Z8c",
+      "Unit 3": "lpuvX4zRl7Q",
+      "Unit 4": "FdJZ6B08wpM",
+      "Unit 5": "4grvNMw43jQ"
+    },
+    "Electronics": {
+      "Unit 1": "8EhayVMyIf0",
+      "Unit 2 Part 1": "WOluBk-myRs",
+      "Unit 2 Part 2": "YcWALyhY64g",
+      "Unit 3": "9a2reLeTVi4",
+      "Unit 4": "BMHFbcJtCYA",
+      "Unit 5": "f_vZX4zHLxM"
+    },
+    "Mechanical": {
+      "Unit 1": "0xaq-X-vR5M",
+      "Unit 2": "YTn_yWAVtlk",
+      "Unit 3": "BRmUpdXqgak",
+      "Unit 4": "LiLxenn3_c0",
+      "Unit 5": "roqhgPBWMWs"
+    },
+    "Soft Skills": {
+      "Unit 1": "5jGvZ6OJ6kw",
+      "Unit 2": "C37aYzPOIP4",
+      "Unit 3": "MRDg3wLCdKk",
+      "Unit 4": "6KqezF8kNbo",
+      "Unit 5": "uZomhevXJr0"
+    }
+  }
+};
+
+const alternativeLecturesData = {
+  "Chemistry Alternative": {
+    "Unit 1": "GrgAfJV2slg",
+    "Unit 2": "PLiYAH68F-CTBTtumVFNH8exEvjWtUYdw_",
+    "Unit 3": "o1hwjgsOHTc",
+    "Unit 4": "PLiYAH68F-CTDfznmI-PzQhcr7kQTjV-A5",
+    "Unit 5": "j0B2bfxRVWY"
+  }
+};
+
+let currentView = [];
+let subjectPriorities = {};
+
+// =============== APP START ===============
+function startApp() {
+  document.getElementById('loading').style.opacity = '0';
+  setTimeout(() => {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+  }, 500);
+}
+
+// =============== NAVIGATION ===============
+function switchSection(sectionId, element, title) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(sectionId).classList.add('active');
+  
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  element.classList.add('active');
+  
+  document.getElementById('headerTitle').textContent = title;
+  
+  currentView = [];
+  
+  if (sectionId === 'planner') {
+    updatePlannerSubjects();
+  }
+}
+
+// =============== SYLLABUS ===============
+function showSemester(sem) {
+  currentView = ['semester', sem];
+  const subjects = syllabusData[sem];
+  let html = '<button class="btn-back" onclick="goBack()">← Back</button>';
+  
+  Object.keys(subjects).forEach(subject => {
+    html += `<button class="btn" onclick="showSubject(${sem}, '${subject}')">${subject}</button>`;
+  });
+  
+  document.getElementById('syllabus').innerHTML = html;
+}
+
+function showSubject(sem, subject) {
+  currentView = ['subject', sem, subject];
+  const units = syllabusData[sem][subject];
+  let html = '<button class="btn-back" onclick="goBack()">← Back</button>';
+  html += `<div class="card"><h3>${subject}</h3>`;
+  
+  units.forEach((unit, index) => {
+    html += `<div class="unit-item">Unit ${index + 1}: ${unit}</div>`;
+  });
+  
+  html += '</div>';
+  document.getElementById('syllabus').innerHTML = html;
+}
+
+// =============== PLANNER ===============
+function updatePlannerSubjects() {
+  const sem = document.getElementById('plannerSem').value;
+  const subjects = Object.keys(syllabusData[sem]);
+  let html = '';
+  
+  subjects.forEach(subject => {
+    const priority = subjectPriorities[subject] || 'none';
+    html += `
+      <div class="priority-item">
+        <span>${subject.split(' ').slice(0, 2).join(' ')}</span>
+        <div class="priority-btns">
+          <button class="priority-btn ${priority === 'high' ? 'high' : ''}" 
+                  onclick="setPriority('${subject}', 'high')">High</button>
+          <button class="priority-btn ${priority === 'low' ? 'low' : ''}" 
+                  onclick="setPriority('${subject}', 'low')">Low</button>
+        </div>
+      </div>
+    `;
+  });
+  
+  document.getElementById('priorityGrid').innerHTML = html;
+}
+
+document.getElementById('plannerSem').addEventListener('change', updatePlannerSubjects);
+
+function setPriority(subject, level) {
+  if (subjectPriorities[subject] === level) {
+    delete subjectPriorities[subject];
+  } else {
+    subjectPriorities[subject] = level;
+  }
+  updatePlannerSubjects();
+}
+
+function generateSchedule() {
+  const hours = parseInt(document.getElementById('studyHours').value);
+  if (!hours || hours < 1) {
+    alert('Please enter valid study hours');
+    return;
+  }
+  
+  const sem = document.getElementById('plannerSem').value;
+  const subjects = Object.keys(syllabusData[sem]);
+  
+  const high = subjects.filter(s => subjectPriorities[s] === 'high');
+  const low = subjects.filter(s => subjectPriorities[s] === 'low');
+  const normal = subjects.filter(s => !subjectPriorities[s]);
+  
+  let schedule = [];
+  let totalMinutes = hours * 60;
+  let studyMinutes = 0;
+  
+  const highTime = 45;
+  const normalTime = 30;
+  const lowTime = 20;
+  const breakTime = 15;
+  
+  const ordered = [...high, ...normal, ...low];
+  
+  ordered.forEach(subject => {
+    let time = normalTime;
+    if (subjectPriorities[subject] === 'high') time = highTime;
+    if (subjectPriorities[subject] === 'low') time = lowTime;
+    
+    if (studyMinutes + time + breakTime <= totalMinutes) {
+      schedule.push({ subject, time, type: 'study' });
+      studyMinutes += time;
+      
+      if (studyMinutes + breakTime <= totalMinutes) {
+        schedule.push({ subject: 'Break', time: breakTime, type: 'break' });
+        studyMinutes += breakTime;
+      }
+    }
+  });
+  
+  let html = '<h3>Your Study Schedule</h3>';
+  schedule.forEach(item => {
+    if (item.type === 'study') {
+      html += `<div class="schedule-item">${item.subject} - ${item.time} minutes</div>`;
+    } else {
+      html += `<div class="schedule-item" style="border-color: #44aa44;">Break - ${item.time} minutes</div>`;
+    }
+  });
+  
+  document.getElementById('scheduleResult').innerHTML = html;
+}
+
+// =============== CALCULATOR ===============
+let calcDisplay = '';
+let calcMode = 'normal';
+
+function showCalcMode(mode) {
+  calcMode = mode;
+  currentView = ['calc', mode];
+  let html = '<button class="btn-back" onclick="goBack()">← Back</button>';
+  
+  if (mode === 'normal') {
+    html += `
+      <input type="text" class="calc-display" id="calcDisplay" value="${calcDisplay}" readonly>
+      <div class="calc-grid">
+        <button class="calc-btn" onclick="appendCalc('7')">7</button>
+        <button class="calc-btn" onclick="appendCalc('8')">8</button>
+        <button class="calc-btn" onclick="appendCalc('9')">9</button>
+        <button class="calc-btn operator" onclick="appendCalc('/')">÷</button>
+        <button class="calc-btn" onclick="appendCalc('4')">4</button>
+        <button class="calc-btn" onclick="appendCalc('5')">5</button>
+        <button class="calc-btn" onclick="appendCalc('6')">6</button>
+        <button class="calc-btn operator" onclick="appendCalc('*')">×</button>
+        <button class="calc-btn" onclick="appendCalc('1')">1</button>
+        <button class="calc-btn" onclick="appendCalc('2')">2</button>
+        <button class="calc-btn" onclick="appendCalc('3')">3</button>
+        <button class="calc-btn operator" onclick="appendCalc('-')">−</button>
+        <button class="calc-btn" onclick="appendCalc('0')">0</button>
+        <button class="calc-btn" onclick="appendCalc('.')">.</button>
+        <button class="calc-btn operator" onclick="calculateResult()">=</button>
+        <button class="calc-btn operator" onclick="appendCalc('+')">+</button>
+      </div>
+      <button class="btn" onclick="clearCalc()">Clear</button>
+      <button class="btn" onclick="appendCalc('%')">Percentage</button>
+    `;
+  } else if (mode === 'trig') {
+    html += `
+      <div class="card">
+        <h3>Trigonometry Calculator</h3>
+        <input type="number" id="trigInput" placeholder="Enter angle in degrees" class="calc-display">
+        <div class="trig-grid">
+          <button class="btn" onclick="calcTrig('sin')">sin</button>
+          <button class="btn" onclick="calcTrig('cos')">cos</button>
+          <button class="btn" onclick="calcTrig('tan')">tan</button>
+          <button class="btn" onclick="calcTrig('cot')">cot</button>
+          <button class="btn" onclick="calcTrig('sec')">sec</button>
+          <button class="btn" onclick="calcTrig('cosec')">cosec</button>
+        </div>
+        <div id="trigResult" style="margin-top: 20px; font-size: 18px; text-align: center;"></div>
+      </div>
+    `;
+  } else if (mode === 'roots') {
+    html += `
+      <div class="card">
+        <h3>Equation Root Finder</h3>
+        <div class="form-group">
+          <label>Equation Type</label>
+          <select id="eqType" onchange="updateRootInputs()">
+            <option value="linear">Linear (ax + b = 0)</option>
+            <option value="quadratic">Quadratic (ax² + bx + c = 0)</option>
+            <option value="cubic">Cubic (ax³ + bx² + cx + d = 0)</option>
+          </select>
+        </div>
+        <div id="rootInputs"></div>
+        <button class="btn btn-primary" onclick="findRoots()">Find Roots</button>
+        <div id="rootResult" style="margin-top: 20px;"></div>
+      </div>
+    `;
+    setTimeout(updateRootInputs, 0);
+  }
+  
+  document.getElementById('calc').innerHTML = html;
+}
+
+function appendCalc(val) {
+  calcDisplay += val;
+  document.getElementById('calcDisplay').value = calcDisplay;
+}
+
+function clearCalc() {
+  calcDisplay = '';
+  document.getElementById('calcDisplay').value = '';
+}
+
+function calculateResult() {
+  try {
+    calcDisplay = eval(calcDisplay).toString();
+    document.getElementById('calcDisplay').value = calcDisplay;
+  } catch (e) {
+    alert('Invalid expression');
+  }
+}
+
+function calcTrig(func) {
+  const angle = parseFloat(document.getElementById('trigInput').value);
+  if (isNaN(angle)) {
+    alert('Please enter a valid angle');
+    return;
+  }
+  
+  const rad = angle * Math.PI / 180;
+  let result;
+  
+  switch(func) {
+    case 'sin': result = Math.sin(rad); break;
+    case 'cos': result = Math.cos(rad); break;
+    case 'tan': result = Math.tan(rad); break;
+    case 'cot': result = 1 / Math.tan(rad); break;
+    case 'sec': result = 1 / Math.cos(rad); break;
+    case 'cosec': result = 1 / Math.sin(rad); break;
+  }
+  
+  document.getElementById('trigResult').innerHTML = 
+    `${func}(${angle}°) = ${result.toFixed(6)}`;
+}
+
+function updateRootInputs() {
+  const type = document.getElementById('eqType').value;
+  let html = '';
+  
+  if (type === 'linear') {
+    html = `
+      <input type="number" id="a" placeholder="a" class="calc-display">
+      <input type="number" id="b" placeholder="b" class="calc-display">
+    `;
+  } else if (type === 'quadratic') {
+    html = `
+      <input type="number" id="a" placeholder="a" class="calc-display">
+      <input type="number" id="b" placeholder="b" class="calc-display">
+      <input type="number" id="c" placeholder="c" class="calc-display">
+    `;
+  } else if (type === 'cubic') {
+    html = `
+      <input type="number" id="a" placeholder="a" class="calc-display">
+      <input type="number" id="b" placeholder="b" class="calc-display">
+      <input type="number" id="c" placeholder="c" class="calc-display">
+      <input type="number" id="d" placeholder="d" class="calc-display">
+    `;
+  }
+  
+  document.getElementById('rootInputs').innerHTML = html;
+}
+
+function findRoots() {
+  const type = document.getElementById('eqType').value;
+  const a = parseFloat(document.getElementById('a').value);
+  const b = parseFloat(document.getElementById('b').value);
+  
+  let result = '';
+  
+  if (type === 'linear') {
+    if (a === 0) {
+      result = 'Invalid equation (a cannot be 0)';
+    } else {
+      const root = -b / a;
+      result = `Root: x = ${root.toFixed(4)}`;
+    }
+  } else if (type === 'quadratic') {
+    const c = parseFloat(document.getElementById('c').value);
+    const discriminant = b * b - 4 * a * c;
+    
+    if (discriminant > 0) {
+      const root1 = (-b + Math.sqrt(discriminant)) / (2 * a);
+      const root2 = (-b - Math.sqrt(discriminant)) / (2 * a);
+      result = `Roots: x₁ = ${root1.toFixed(4)}, x₂ = ${root2.toFixed(4)}`;
+    } else if (discriminant === 0) {
+      const root = -b / (2 * a);
+      result = `Root: x = ${root.toFixed(4)} (repeated)`;
+    } else {
+      const real = (-b / (2 * a)).toFixed(4);
+      const imag = (Math.sqrt(-discriminant) / (2 * a)).toFixed(4);
+      result = `Complex Roots: x₁ = ${real} + ${imag}i, x₂ = ${real} - ${imag}i`;
+    }
+  } else if (type === 'cubic') {
+    result = 'Cubic equations require numerical methods. Use approximate solutions.';
+  }
+  
+  document.getElementById('rootResult').innerHTML = `<div class="card"><h3>Result</h3><p>${result}</p></div>`;
+}
+
+// =============== YOUTUBE ===============
+function showYoutubeSem(sem) {
+  currentView = ['youtube-sem', sem];
+  const subjects = youtubeData[sem];
+  let html = '<button class="btn-back" onclick="goBack()">← Back</button>';
+  
+  Object.keys(subjects).forEach(subject => {
+    html += `<button class="btn" onclick="showYoutubeUnits(${sem}, '${subject}')">${subject}</button>`;
+  });
+  
+  document.getElementById('youtube').innerHTML = html;
+}
+
+function showYoutubeUnits(sem, subject) {
+  currentView = ['youtube-units', sem, subject];
+  const units = youtubeData[sem][subject];
+  let html = '<button class="btn-back" onclick="goBack()">← Back</button>';
+  
+  Object.entries(units).forEach(([unit, videoId]) => {
+    html += `<button class="btn" onclick="openYoutube('${videoId}')">${unit}</button>`;
+  });
+  
+  document.getElementById('youtube').innerHTML = html;
+}
+
+function showAlternativeLectures() {
+  currentView = ['alternative'];
+  let html = '<button class="btn-back" onclick="goBack()">← Back</button>';
+  
+  Object.keys(alternativeLecturesData).forEach(subject => {
+    html += `<button class="btn" onclick="showAlternativeUnits('${subject}')">${subject}</button>`;
+  });
+  
+  document.getElementById('youtube').innerHTML = html;
+}
+
+function showAlternativeUnits(subject) {
+  currentView = ['alternative-units', subject];
+  const units = alternativeLecturesData[subject];
+  let html = '<button class="btn-back" onclick="goBack()">← Back</button>';
+  
+  Object.entries(units).forEach(([unit, videoId]) => {
+    html += `<button class="btn" onclick="openYoutube('${videoId}')">${unit}</button>`;
+  });
+  
+  document.getElementById('youtube').innerHTML = html;
+}
+
+function openYoutube(videoId) {
+  // Check if it's a playlist
+  if (videoId.includes('PL')) {
+    // It's a playlist
+    const appUrl = `vnd.youtube://www.youtube.com/playlist?list=${videoId}`;
+    const webUrl = `https://www.youtube.com/playlist?list=${videoId}`;
+    
+    window.location.href = appUrl;
+    setTimeout(() => {
+      window.open(webUrl, '_blank');
+    }, 500);
+  } else {
+    // It's a video
+    const appUrl = `vnd.youtube://${videoId}`;
+    const webUrl = `https://www.youtube.com/watch?v=${videoId}`;
+    
+    window.location.href = appUrl;
+    setTimeout(() => {
+      window.open(webUrl, '_blank');
+    }, 500);
+  }
+}
+
+// =============== BACK NAVIGATION ===============
+function goBack() {
+  if (currentView.length === 0) {
+    resetCalcMenu();
+    return;
+  }
+  
+  const [type, ...args] = currentView;
+  
+  if (type === 'semester') {
+    currentView = [];
+    document.getElementById('syllabus').innerHTML = `
+      <button class="btn btn-primary" onclick="showSemester(1)">Semester 1</button>
+      <button class="btn btn-primary" onclick="showSemester(2)">Semester 2</button>
+    `;
+  } else if (type === 'subject') {
+    showSemester(args[0]);
+  } else if (type === 'youtube-sem') {
+    currentView = [];
+    document.getElementById('youtube').innerHTML = `
+      <button class="btn btn-primary" onclick="showYoutubeSem(1)">Semester 1</button>
+      <button class="btn btn-primary" onclick="showYoutubeSem(2)">Semester 2</button>
+      <button class="btn btn-primary" onclick="showAlternativeLectures()">Alternative Lectures</button>
+    `;
+  } else if (type === 'youtube-units') {
+    showYoutubeSem(args[0]);
+  } else if (type === 'alternative') {
+    currentView = [];
+    document.getElementById('youtube').innerHTML = `
+      <button class="btn btn-primary" onclick="showYoutubeSem(1)">Semester 1</button>
+      <button class="btn btn-primary" onclick="showYoutubeSem(2)">Semester 2</button>
+      <button class="btn btn-primary" onclick="showAlternativeLectures()">Alternative Lectures</button>
+    `;
+  } else if (type === 'alternative-units') {
+    showAlternativeLectures();
+  } else if (type === 'calc') {
+    resetCalcMenu();
+  }
+}
+
+function resetCalcMenu() {
+  currentView = [];
+  calcDisplay = '';
+  document.getElementById('calc').innerHTML = `
+    <button class="btn" onclick="showCalcMode('normal')">Normal Calculator</button>
+    <button class="btn" onclick="showCalcMode('trig')">Trigonometry Values</button>
+    <button class="btn" onclick="showCalcMode('roots')">Equation Root Finder</button>
+  `;
+}
+
+// Initialize planner
+updatePlannerSubjects();
+</script>
+
+</body>
+</html>
